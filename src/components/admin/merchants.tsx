@@ -2,7 +2,6 @@
 import { App, Button, Card, Empty, Form, Input, Modal, Table } from "antd";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { createMerchantAction } from "@/actions/merchant.actions";
 import { PageHeading } from "@/components/common/page-heading";
 import type { listMerchants } from "@/services/merchant.service";
@@ -15,7 +14,6 @@ export function Merchants({
   const [busy, setBusy] = useState(false);
   const [form] = Form.useForm();
   const { message } = App.useApp();
-  const router = useRouter();
   async function save(values: unknown) {
     setBusy(true);
     try {
@@ -27,7 +25,6 @@ export function Merchants({
       message.success("Merchant created");
       setOpen(false);
       form.resetFields();
-      router.refresh();
     } catch {
       message.error("Unable to create merchant. Please try again.");
     } finally {

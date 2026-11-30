@@ -2,7 +2,6 @@
 import { useHydrated } from "@/components/common/use-hydrated";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   App,
   Button,
@@ -37,7 +36,6 @@ export function LocationManager({
   const [busy, setBusy] = useState(false);
   const [form] = Form.useForm();
   const { notification } = App.useApp();
-  const router = useRouter();
   function edit(row: Row | null) {
     setEditing(row);
     form.resetFields();
@@ -57,7 +55,6 @@ export function LocationManager({
             : "Location created successfully",
         });
         setOpen(false);
-        router.refresh();
       } else
         notification.error({
           title: "Unable to save location",
@@ -74,7 +71,6 @@ export function LocationManager({
       const result = await deleteLocationAction(id);
       if (result.success) {
         notification.success({ title: "Location deleted" });
-        router.refresh();
       } else notification.error({ title: result.error });
     } catch {
       notification.error({ title: "Failed to delete location" });

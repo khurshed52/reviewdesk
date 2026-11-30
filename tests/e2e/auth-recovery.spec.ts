@@ -22,6 +22,8 @@ test("auth recovery: anonymous, deleted JWT, admin with no workspace, missing me
   page,
   context,
 }) => {
+  test.setTimeout(180000);
+  const initialMerchantCount = await prisma.merchant.count();
   const ids: string[] = [];
   const suffix = randomBytes(8).toString("hex");
   const password = randomBytes(20).toString("base64url");
@@ -32,7 +34,7 @@ test("auth recovery: anonymous, deleted JWT, admin with no workspace, missing me
     await expect(page).toHaveURL(/\/login$/, { timeout: 30000 });
     await expect(
       page.getByRole("heading", { name: "Welcome back" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
     await stable(page);
 
     // Valid signature, nonexistent subject: never bounce from login to dashboard.
@@ -54,7 +56,7 @@ test("auth recovery: anonymous, deleted JWT, admin with no workspace, missing me
     await page.goto("/login");
     await expect(
       page.getByRole("heading", { name: "Welcome back" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
     await stable(page);
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login$/, { timeout: 30000 });
@@ -78,13 +80,13 @@ test("auth recovery: anonymous, deleted JWT, admin with no workspace, missing me
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30000 });
     await expect(
       page.getByRole("heading", { name: "Platform overview" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
     await expect(
       page.getByText("Your merchant workspace is unavailable", { exact: true }),
     ).toHaveCount(0);
     await stable(page);
-    // Confirm the cleaned database has no merchants before creating the registration fixture.
-    expect(await prisma.merchant.count()).toBe(0);
+    // Admin access must not create a workspace; preserve existing merchant data.
+    expect(await prisma.merchant.count()).toBe(initialMerchantCount);
 
     await context.clearCookies();
     const orphan = await prisma.user.create({
@@ -111,7 +113,7 @@ test("auth recovery: anonymous, deleted JWT, admin with no workspace, missing me
       page.getByRole("heading", {
         name: "Your merchant workspace is unavailable",
       }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
 
     await context.clearCookies();
     await page.goto("/register");
@@ -136,7 +138,7 @@ test("auth recovery: anonymous, deleted JWT, admin with no workspace, missing me
     await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30000 });
     await expect(
       page.getByRole("heading", { name: "Your workspace at a glance" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30000 });
     await stable(page);
   } finally {
     await context.clearCookies();

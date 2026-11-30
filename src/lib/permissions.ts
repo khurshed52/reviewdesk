@@ -1,8 +1,11 @@
+import { cache } from "react";
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AppError } from "@/lib/errors";
-export async function getCurrentUser() {
+// Deduplicate layout/page/service checks within one server render only.
+// React cache does not share authenticated users across requests.
+export const getCurrentUser = cache(async function getCurrentUser() {
   const session = await auth();
   if (!session?.user?.id) return null;
   const user = await prisma.user.findUnique({
@@ -16,7 +19,7 @@ export async function getCurrentUser() {
     },
   });
   return user;
-}
+});
 export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

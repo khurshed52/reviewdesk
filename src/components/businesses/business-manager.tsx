@@ -2,7 +2,6 @@
 import { useHydrated } from "@/components/common/use-hydrated";
 import Link from "next/link";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   App,
   Button,
@@ -44,7 +43,6 @@ export function BusinessManager({
   const [busy, setBusy] = useState(false);
   const [form] = Form.useForm();
   const { notification } = App.useApp();
-  const router = useRouter();
   function edit(row: Row | null) {
     setEditing(row);
     form.resetFields();
@@ -62,7 +60,6 @@ export function BusinessManager({
             : "Business created successfully",
         });
         setOpen(false);
-        router.refresh();
       } else
         notification.error({
           title: "Unable to save business",
@@ -79,7 +76,6 @@ export function BusinessManager({
       const result = await deleteBusinessAction(id);
       if (result.success) {
         notification.success({ title: "Business deleted" });
-        router.refresh();
       } else notification.error({ title: result.error });
     } catch {
       notification.error({ title: "Failed to delete business" });

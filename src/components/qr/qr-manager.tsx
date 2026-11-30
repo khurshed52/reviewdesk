@@ -63,7 +63,6 @@ export function QRManager({
         setOpen(false);
         form.resetFields();
         if (validInitial) router.replace("/qr-codes");
-        else router.refresh();
       } else notification.error({ title: result.error });
     } catch {
       notification.error({ title: "Failed to generate QR" });
@@ -79,7 +78,6 @@ export function QRManager({
         notification.success({
           title: isActive ? "QR reactivated" : "QR deactivated",
         });
-        router.refresh();
       } else notification.error({ title: result.error });
     } catch {
       notification.error({ title: "Unable to change status" });
